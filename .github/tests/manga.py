@@ -10,6 +10,7 @@ LONG = "source=Exemplo&name=Caf%C3%A9+%26+Ch%C3%A1+%2B+%231"
 VALID = [
     LONG, "source=Exemplo&url=%2Fler%3Fp%3D1%26q%3D2",
     "id=9007199254740993", "id=-9223372036854775808", "id=9223372036854775807",
+    "source=" + "Fonte" * 30 + "&name=" + "Obra" * 50,
     "id=0", "id=%2B0004&extra=a&extra=b", "id=2&id=invalid",
 ]
 INVALID = [
@@ -63,5 +64,10 @@ if __name__ == "__main__":
                 for case in cases:
                     check_link(page, case, valid)
                 check_navigation(page, valid)
+        plain = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 820})
+        plain.goto(PAGE + "?" + LONG)
+        assert not plain.get_by_role("link", name="Abrir no Kazuji").count()
+        assert plain.get_by_text("Ative o JavaScript", exact=False).is_visible()
+        assert plain.get_by_role("link", name="Baixar para Android").is_visible()
         browser.close()
     print("PASS: shared links, recovery and keyboard/touch activation at four widths")
