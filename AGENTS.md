@@ -28,3 +28,11 @@ Antes de implementar ou abrir Pull Requests neste repositório, verifique sempre
 <!-- development-hq:end -->
 
 <!-- Instruções específicas deste repositório podem ser adicionadas abaixo desta linha sem serem sobrescritas pelo sync de governança. -->
+
+## Links compartilhados do Kazuji
+
+O site é estático. `manga/index.html` interpreta o link compartilhado e `.well-known/assetlinks.json` declara a associação com o aplicativo Android. O workflow `.github/workflows/deploy-pages.yml` inclui a pasta oculta no artefato.
+
+O ensaio de `.github/workflows/check-links.yml` usa Python 3.11, Playwright e Chromium. Com esse ambiente, rode `python3 .github/tests/manga.py`. Compare um link completo com um incompleto e confira o destino do botão e a mensagem de recuperação.
+
+**Alcance e reversão** — uma mudança na página afeta links já enviados. A associação do domínio com o aplicativo depende também do certificado e do aparelho. Para recuperar a versão anterior, compare a página e a associação da mesma revisão depois do deploy.
