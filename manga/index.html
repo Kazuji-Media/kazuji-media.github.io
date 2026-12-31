@@ -46,7 +46,7 @@
     h1 { max-width: 700px; margin: 0 0 20px; font-size: clamp(2.7rem, 5.2vw, 4.6rem); line-height: 1.05; overflow-wrap: anywhere; }
     .intro-copy { max-width: 610px; margin: 0; color: var(--muted); font-size: 1.05rem; }
     .source-card { max-width: 480px; display: flex; align-items: flex-start; gap: 16px; margin-top: 25px; padding: 14px 17px; border-left: 2px solid var(--accent); background: var(--panel); }
-    .source-card[hidden] { display: none; }
+    .source-card[hidden], .button[hidden] { display: none; }
     .source-label { flex: 0 0 auto; color: #e69a8f; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
     .source-name { color: var(--text); font-size: .92rem; overflow-wrap: anywhere; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
@@ -131,14 +131,14 @@
           <span class="source-name" id="source"></span>
         </p>
         <div class="actions">
-          <a class="button button-primary" id="open" href="https://github.com/Kazuji-Media/Kazuji/releases/latest">
+          <a class="button button-primary" id="open" hidden>
             Abrir no Kazuji <img src="../assets/icons/external-link.svg" alt="" aria-hidden="true">
           </a>
           <a class="button button-secondary" href="https://github.com/Kazuji-Media/Kazuji/releases/latest">
             Baixar para Android <img src="../assets/icons/download.svg" alt="" aria-hidden="true">
           </a>
         </div>
-        <p class="helper">O link será enviado ao app apenas quando você tocar no botão.</p>
+        <p class="helper">Ative o JavaScript para abrir o link no Kazuji. O download abre no GitHub.</p>
       </section>
 
       <aside class="app-panel" aria-labelledby="panel-title">
@@ -172,18 +172,38 @@
     const title = params.get("name");
     const source = params.get("source");
 
-    if (title) {
-      document.getElementById("title").textContent = title;
-      document.title = title + " — Kazuji";
-    }
-    if (source) {
-      document.getElementById("source").textContent = source;
-      document.getElementById("source-card").hidden = false;
+    // Android reads the first id as a signed Long, even when source and name exist.
+    // Compare decimal strings to preserve values outside JavaScript's safe integers.
+    function isMangaId(value) {
+      if (!/^[+-]?[0-9]+$/.test(value)) return false;
+      const limit = value.startsWith("-") ? "9223372036854775808" : "9223372036854775807";
+      const digits = value.replace(/^[+-]?0*/, "");
+      return digits.length < limit.length || (digits.length === limit.length && digits <= limit);
     }
 
-    const appLink = new URL("kazuji://manga");
-    appLink.search = params.toString();
-    document.getElementById("open").href = appLink.toString();
+    const canOpen = params.has("id")
+      ? isMangaId(params.get("id"))
+      : source?.trim() && (title?.trim() || params.get("url")?.trim());
+
+    if (canOpen) {
+      if (title?.trim()) {
+        document.getElementById("title").textContent = title;
+        document.title = title + " — Kazuji";
+      }
+      if (source?.trim()) {
+        document.getElementById("source").textContent = source;
+        document.getElementById("source-card").hidden = false;
+      }
+      const link = document.getElementById("open");
+      link.href = "kazuji://manga" + window.location.search;
+      link.hidden = false;
+      document.querySelector(".helper").textContent = "O link só é enviado ao app ao tocar em Abrir no Kazuji. O download abre no GitHub.";
+    } else {
+      document.title = "Link incompleto — Kazuji";
+      document.getElementById("title").textContent = "Link incompleto";
+      document.querySelector(".intro-copy").textContent = "Peça a quem enviou para compartilhar o mangá de novo.";
+      document.querySelector(".helper").textContent = "O download abre no GitHub.";
+    }
   </script>
 </body>
 </html>
